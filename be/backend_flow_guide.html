@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan Lengkap Alur Backend - TEKOM TA</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        @page {
+            margin: 2cm;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        
+        h1 {
+            color: #1a5490;
+            border-bottom: 3px solid #1a5490;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        
+        h2 {
+            color: #2563eb;
+            margin-top: 30px;
+            border-left: 4px solid #2563eb;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #059669;
+            margin-top: 20px;
+        }
+        
+        h4 {
+            color: #7c3aed;
+        }
+        
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #2563eb;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+        
+        .mermaid {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .note {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background: #d1fae5;
+            border-left: 4px solid #059669;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        ul, ol {
+            margin: 10px 0;
+            padding-left: 30px;
+        }
+        
+        li {
+            margin: 5px 0;
+        }
+        
+        .cover {
+            text-align: center;
+            padding: 100px 20px;
+            page-break-after: always;
+        }
+        
+        .cover h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .cover p {
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            
+            h1, h2, h3 {
+                page-break-after: avoid;
+            }
+            
+            pre, table, .mermaid {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cover">
+        <h1>📚 Panduan Lengkap Alur Backend</h1>
+        <p>Aplikasi TEKOM TA</p>
+        <p style="margin-top: 50px; color: #999;">Untuk Pemula</p>
+    </div>
+
+    <h1>🎯 Tujuan Dokumen</h1>
+    <p>Dokumen ini menjelaskan <strong>seluruh proses backend</strong> dari awal hingga data tampil di web frontend, dengan contoh konkret dari aplikasi TEKOM TA.</p>
+
+    <h1>🏗️ Arsitektur Aplikasi TEKOM TA</h1>
+    <div class="mermaid">
+graph TB
+    subgraph "Frontend (React + Vite)"
+        A[User Interface<br/>Browser] --> B[React Components]
+        B --> C[API Service<br/>api.ts]
+    end
+    
+    subgraph "Backend (Node.js + Express)"
+        D[Server.ts<br/>Port 5000] --> E[Routes]
+        E --> F[Middleware]
+        F --> G[Controllers]
+        G --> H[Database Query]
+    end
+    
+    subgraph "Database"
+        I[(MySQL Database)]
+    end
+    
+    C -->|HTTP Request| D
+    H -->|SQL Query| I
+    I -->|Data Result| H
+    G -->|JSON Response| C
+    C -->|Update UI| B
+    B -->|Display| A
+    </div>
+
+    <h1>📋 Komponen Backend</h1>
+
+    <h2>1️⃣ Server (Entry Point)</h2>
+    <p><strong>File:</strong> <code>src/server.ts</code></p>
+    <p><strong>Fungsi:</strong> Titik awal aplikasi backend, mengatur server Express dan menghubungkan semua komponen.</p>
+    
+    <pre><code>// Struktur dasar server.ts
+import express from 'express';
+import cors from 'cors';
+import routes from './routes';
+
+const app = express();
+const PORT = 5000;
+
+// Middleware
+app.use(cors());           // Izinkan request dari frontend
+app.use(express.json());   // Parse JSON dari request body
+
+// Routes
+app.use('/api', routes);   // Semua route dimulai dengan /api
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});</code></pre>
+
+    <div class="note">
+        <strong>Penjelasan:</strong>
+        <ul>
+            <li><strong>Express:</strong> Framework untuk membuat web server</li>
+            <li><strong>CORS:</strong> Mengizinkan frontend (localhost:5173) mengakses backend (localhost:5000)</li>
+            <li><strong>express.json():</strong> Mengubah data JSON dari request menjadi JavaScript object</li>
+            <li><strong>Routes:</strong> Mengarahkan request ke handler yang tepat</li>
+        </ul>
+    </div>
+
+    <h2>2️⃣ Database Connection</h2>
+    <p><strong>File:</strong> <code>src/config/database.ts</code></p>
+    <p><strong>Fungsi:</strong> Menghubungkan aplikasi ke MySQL database.</p>
+    
+    <pre><code>import mysql from 'mysql2/promise';
+
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: '',
+  database: 'tekom_ta',
+  waitForConnections: true,
+  connectionLimit: 10
+});
+
+export default pool;</code></pre>
+
+    <div class="note">
+        <strong>Penjelasan:</strong>
+        <ul>
+            <li><strong>Connection Pool:</strong> Kumpulan koneksi database yang dapat digunakan ulang (lebih efisien)</li>
+            <li><strong>connectionLimit:</strong> Maksimal 10 koneksi simultan</li>
+            <li><strong>Promise:</strong> Menggunakan async/await untuk query database</li>
+        </ul>
+    </div>
+
+    <h2>3️⃣ Routes (Routing)</h2>
+    <p><strong>File:</strong> <code>src/routes/admin.routes.ts</code></p>
+    <p><strong>Fungsi:</strong> Menentukan endpoint API dan menghubungkan ke controller yang sesuai.</p>
+    
+    <pre><code>import { Router } from 'express';
+import { 
+  getAllUsers,
+  deleteUser,
+  deletePublishedTA 
+} from '../controllers/admin.controller';
+import { authenticate } from '../middleware/auth';
+import { requireAdmin } from '../middleware/roleCheck';
+
+const router = Router();
+
+// Middleware untuk semua route admin
+router.use(authenticate);    // Cek apakah user sudah login
+router.use(requireAdmin);    // Cek apakah user adalah admin
+
+// Define routes
+router.get('/users', getAllUsers);           // GET /api/admin/users
+router.delete('/users/:id', deleteUser);     // DELETE /api/admin/users/123
+router.delete('/ta/:id', deletePublishedTA); // DELETE /api/admin/ta/456
+
+export default router;</code></pre>
+
+    <div class="note">
+        <strong>Penjelasan:</strong>
+        <ul>
+            <li><strong>Router:</strong> Mengelompokkan routes berdasarkan fitur (admin, user, ta, dll)</li>
+            <li><strong>HTTP Methods:</strong>
+                <ul>
+                    <li><code>GET</code>: Mengambil data</li>
+                    <li><code>POST</code>: Membuat data baru</li>
+                    <li><code>PUT</code>: Update data</li>
+                    <li><code>DELETE</code>: Hapus data</li>
+                </ul>
+            </li>
+            <li><strong>Middleware:</strong> Fungsi yang dijalankan sebelum controller (untuk autentikasi, validasi, dll)</li>
+            <li><strong>Route Parameters:</strong> <code>:id</code> adalah parameter dinamis (bisa 1, 2, 3, dst)</li>
+        </ul>
+    </div>
+
+    <h2>4️⃣ Middleware</h2>
+    <p><strong>File:</strong> <code>src/middleware/auth.ts</code></p>
+    <p><strong>Fungsi:</strong> Memverifikasi token JWT dan mengecek hak akses user.</p>
+    
+    <pre><code>import jwt from 'jsonwebtoken';
+
+export const authenticate = (req, res, next) => {
+  // Ambil token dari header
+  const token = req.headers.authorization?.split(' ')[1];
+  
+  if (!token) {
+    return res.status(401).json({ 
+      success: false, 
+      message: 'No token provided' 
+    });
+  }
+  
+  try {
+    // Verifikasi token
+    const decoded = jwt.verify(token, 'SECRET_KEY');
+    req.user = decoded;  // Simpan data user ke request
+    next();              // Lanjut ke controller
+  } catch (error) {
+    return res.status(401).json({ 
+      success: false, 
+      message: 'Invalid token' 
+    });
+  }
+};
+
+export const requireAdmin = (req, res, next) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ 
+      success: false, 
+      message: 'Admin access required' 
+    });
+  }
+  next();
+};</code></pre>
+
+    <div class="note">
+        <strong>Penjelasan:</strong>
+        <ul>
+            <li><strong>JWT (JSON Web Token):</strong> Token untuk autentikasi user</li>
+            <li><strong>next():</strong> Melanjutkan ke middleware/controller berikutnya</li>
+            <li><strong>req.user:</strong> Menyimpan data user yang sudah login</li>
+        </ul>
+    </div>
+
+    <h2>5️⃣ Controllers</h2>
+    <p><strong>File:</strong> <code>src/controllers/admin.controller.ts</code></p>
+    <p><strong>Fungsi:</strong> Logika bisnis aplikasi, memproses request dan mengembalikan response.</p>
+    
+    <pre><code>import db from '../config/database';
+
+// Controller untuk menghapus user
+export const deleteUser = async (req, res) => {
+  try {
+    const { id } = req.params;  // Ambil ID dari URL parameter
+    
+    // 1. Cek apakah user ada
+    const [userList] = await db.query(
+      'SELECT * FROM users WHERE id = ?',
+      [id]
+    );
+    
+    if (userList.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+    
+    // 2. Cek apakah user adalah admin (tidak boleh dihapus)
+    if (userList[0].role === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Cannot delete admin users'
+      });
+    }
+    
+    // 3. Hapus user dari database
+    await db.query('DELETE FROM users WHERE id = ?', [id]);
+    
+    // 4. Kirim response sukses
+    res.json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Failed to delete user',
+      error: error.message
+    });
+  }
+};</code></pre>
+
+    <div class="note">
+        <strong>Penjelasan:</strong>
+        <ul>
+            <li><strong>async/await:</strong> Menunggu hasil query database</li>
+            <li><strong>req.params:</strong> Parameter dari URL (contoh: <code>/users/123</code> → <code>id = 123</code>)</li>
+            <li><strong>req.body:</strong> Data dari request body (untuk POST/PUT)</li>
+            <li><strong>res.json():</strong> Mengirim response dalam format JSON</li>
+        </ul>
+    </div>
+
+    <h3>HTTP Status Codes:</h3>
+    <table>
+        <tr>
+            <th>Code</th>
+            <th>Arti</th>
+            <th>Kapan Digunakan</th>
+        </tr>
+        <tr>
+            <td>200</td>
+            <td>OK</td>
+            <td>Request berhasil</td>
+        </tr>
+        <tr>
+            <td>404</td>
+            <td>Not Found</td>
+            <td>Data tidak ditemukan</td>
+        </tr>
+        <tr>
+            <td>403</td>
+            <td>Forbidden</td>
+            <td>Tidak punya akses</td>
+        </tr>
+        <tr>
+            <td>500</td>
+            <td>Internal Server Error</td>
+            <td>Error di server</td>
+        </tr>
+    </table>
+
+    <h1>🔄 Alur Lengkap: Request → Response</h1>
+    <p><strong>Skenario:</strong> Admin ingin menghapus user dengan ID 5</p>
+
+    <div class="mermaid">
+sequenceDiagram
+    participant U as User (Browser)
+    participant F as Frontend (React)
+    participant A as API Service
+    participant S as Server (Express)
+    participant M as Middleware
+    participant C as Controller
+    participant D as Database (MySQL)
+
+    U->>F: Klik tombol "Hapus" pada user ID 5
+    F->>F: Tampilkan konfirmasi
+    U->>F: Konfirmasi hapus
+    
+    F->>A: handleDelete(5)
+    A->>S: DELETE /api/admin/users/5<br/>Header: Authorization: Bearer token123
+    
+    S->>M: authenticate(req, res, next)
+    M->>M: Verifikasi JWT token
+    M->>M: Simpan user data ke req.user
+    M->>S: next() - lanjut
+    
+    S->>M: requireAdmin(req, res, next)
+    M->>M: Cek req.user.role === 'admin'
+    M->>S: next() - lanjut
+    
+    S->>C: deleteUser(req, res)
+    C->>D: SELECT * FROM users WHERE id = 5
+    D->>C: [{ id: 5, nama: "Budi", role: "user" }]
+    
+    C->>C: Validasi: user ada ✓
+    C->>C: Validasi: bukan admin ✓
+    
+    C->>D: DELETE FROM users WHERE id = 5
+    D->>C: OK (1 row affected)
+    
+    C->>S: res.json({ success: true, message: "..." })
+    S->>A: Response 200 OK
+    A->>F: { success: true, message: "User deleted" }
+    
+    F->>F: Update state: hapus user dari array
+    F->>U: Tampilkan alert "Pengguna berhasil dihapus"
+    F->>U: Refresh tabel (user ID 5 hilang)
+    </div>
+
+    <h1>📝 Penjelasan Detail Setiap Langkah</h1>
+
+    <h2>Langkah 1: User Action di Browser</h2>
+    <pre><code>// Di Pengguna.tsx (Frontend)
+const handleDelete = async (id: number, nama: string) => {
+  // Konfirmasi dulu
+  if (!confirm(`Apakah Anda yakin ingin menghapus "${nama}"?`)) {
+    return;
+  }
+  
+  setDeleting(id);  // Set loading state
+  
+  try {
+    // Panggil API
+    const response = await adminAPI.deleteUser(id.toString());
+    
+    if (response.success) {
+      // Update UI: hapus user dari array
+      setUsers(users.filter(u => u.id !== id));
+      alert('Pengguna berhasil dihapus');
+    }
+  } catch (err) {
+    alert('Gagal menghapus pengguna');
+  } finally {
+    setDeleting(null);  // Clear loading state
+  }
+};</code></pre>
+
+    <h2>Langkah 2: API Service (Frontend)</h2>
+    <pre><code>// Di api.ts (Frontend)
+export const adminAPI = {
+  async deleteUser(id: string) {
+    const response = await fetch(`${API_BASE_URL}/admin/users/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('tekomta_token')}`
+      }
+    });
+    
+    return handleResponse(response);
+  }
+};</code></pre>
+
+    <div class="note">
+        <strong>Yang terjadi:</strong>
+        <ul>
+            <li>Membuat HTTP DELETE request ke <code>http://localhost:5000/api/admin/users/5</code></li>
+            <li>Menambahkan token JWT di header untuk autentikasi</li>
+            <li>Menunggu response dari server</li>
+        </ul>
+    </div>
+
+    <h2>Langkah 3-6: Server, Routing, dan Middleware</h2>
+    <ol>
+        <li><strong>Server menerima request</strong> di port 5000</li>
+        <li><strong>Routes</strong> mencocokkan URL dengan handler: <code>DELETE /users/:id</code></li>
+        <li><strong>Middleware authenticate</strong> verifikasi JWT token</li>
+        <li><strong>Middleware requireAdmin</strong> cek role admin</li>
+    </ol>
+
+    <h2>Langkah 7: Controller Memproses</h2>
+    <ol>
+        <li>Ambil ID dari URL parameter: <code>id = 5</code></li>
+        <li>Query database: <code>SELECT * FROM users WHERE id = 5</code></li>
+        <li>Validasi: user ada dan bukan admin</li>
+        <li>Hapus user: <code>DELETE FROM users WHERE id = 5</code></li>
+        <li>Kirim response sukses</li>
+    </ol>
+
+    <h2>Langkah 8: Database Query</h2>
+    <pre><code>-- Query 1: Cek user
+SELECT * FROM users WHERE id = 5;
+-- Result: [{ id: 5, nama: "Budi", email: "budi@example.com", role: "user" }]
+
+-- Query 2: Hapus user
+DELETE FROM users WHERE id = 5;
+-- Result: OK, 1 row affected</code></pre>
+
+    <h2>Langkah 9-10: Response dan Update UI</h2>
+    <pre><code>{
+  "success": true,
+  "message": "User deleted successfully"
+}</code></pre>
+
+    <p>Frontend menerima response, update React state, dan refresh UI.</p>
+
+    <h1>🗂️ Struktur Folder Backend</h1>
+    <pre><code>be/
+├── src/
+│   ├── server.ts              # Entry point, start server
+│   ├── config/
+│   │   └── database.ts        # Koneksi database
+│   ├── routes/
+│   │   ├── admin.routes.ts    # Routes untuk admin
+│   │   ├── auth.routes.ts     # Routes untuk autentikasi
+│   │   ├── user.routes.ts     # Routes untuk user
+│   │   ├── ta.routes.ts       # Routes untuk TA
+│   │   └── pengajuan.routes.ts
+│   ├── controllers/
+│   │   ├── admin.controller.ts    # Logic admin
+│   │   ├── auth.controller.ts     # Logic login/register
+│   │   ├── user.controller.ts     # Logic user profile
+│   │   ├── ta.controller.ts       # Logic TA published
+│   │   └── pengajuan.controller.ts
+│   ├── middleware/
+│   │   ├── auth.ts            # Autentikasi JWT
+│   │   └── roleCheck.ts       # Cek role user
+│   └── types/
+│       └── index.ts           # TypeScript types
+├── package.json
+└── tsconfig.json</code></pre>
+
+    <h1>🔑 Konsep Penting</h1>
+
+    <h2>1. RESTful API</h2>
+    <p>Standar penamaan endpoint API:</p>
+    <table>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Fungsi</th>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/users</td>
+            <td>Ambil semua user</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/users/5</td>
+            <td>Ambil user ID 5</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td>/api/users</td>
+            <td>Buat user baru</td>
+        </tr>
+        <tr>
+            <td>PUT</td>
+            <td>/api/users/5</td>
+            <td>Update user ID 5</td>
+        </tr>
+        <tr>
+            <td>DELETE</td>
+            <td>/api/users/5</td>
+            <td>Hapus user ID 5</td>
+        </tr>
+    </table>
+
+    <h2>2. Middleware Chain</h2>
+    <p>Request melewati middleware secara berurutan:</p>
+    <pre><code>Request → authenticate → requireAdmin → controller → Response</code></pre>
+    <p>Jika salah satu middleware gagal, request berhenti dan kirim error.</p>
+
+    <h2>3. Async/Await</h2>
+    <pre><code>// ❌ Tanpa await (SALAH)
+const users = db.query('SELECT * FROM users');
+console.log(users);  // Promise { &lt;pending&gt; }
+
+// ✅ Dengan await (BENAR)
+const [users] = await db.query('SELECT * FROM users');
+console.log(users);  // [{ id: 1, nama: "..." }, ...]</code></pre>
+
+    <h2>4. Error Handling</h2>
+    <pre><code>try {
+  // Code yang mungkin error
+  const result = await db.query('...');
+} catch (error) {
+  // Tangani error
+  res.status(500).json({ message: error.message });
+}</code></pre>
+
+    <h1>🎓 Tips untuk Pemula</h1>
+
+    <div class="tip">
+        <h3>1. Gunakan Console.log untuk Debugging</h3>
+        <pre><code>export const deleteUser = async (req, res) => {
+  console.log('📥 Request params:', req.params);
+  console.log('👤 User from token:', req.user);
+  
+  const { id } = req.params;
+  console.log('🔍 Deleting user ID:', id);
+  
+  // ... rest of code
+};</code></pre>
+    </div>
+
+    <div class="tip">
+        <h3>2. Test dengan Postman/Thunder Client</h3>
+        <p>Sebelum integrasi dengan frontend, test API dulu:</p>
+        <ul>
+            <li>Method: DELETE</li>
+            <li>URL: <code>http://localhost:5000/api/admin/users/5</code></li>
+            <li>Headers: <code>Authorization: Bearer &lt;your_token&gt;</code></li>
+        </ul>
+    </div>
+
+    <div class="tip">
+        <h3>3. Pahami HTTP Status Codes</h3>
+        <ul>
+            <li><strong>200-299:</strong> Sukses</li>
+            <li><strong>400-499:</strong> Error dari client (request salah)</li>
+            <li><strong>500-599:</strong> Error dari server (bug di backend)</li>
+        </ul>
+    </div>
+
+    <div class="warning">
+        <h3>4. Baca Error Message</h3>
+        <p>Error message memberikan petunjuk:</p>
+        <ul>
+            <li><code>Error: ER_NO_SUCH_TABLE: Table 'users' doesn't exist</code><br>→ Cek nama tabel di database</li>
+            <li><code>Error: Cannot read property 'id' of undefined</code><br>→ req.params.id tidak ada, cek routing</li>
+            <li><code>Error: jwt malformed</code><br>→ Token JWT tidak valid</li>
+        </ul>
+    </div>
+
+    <h1>🚀 Kesimpulan</h1>
+
+    <h3>Alur Singkat Backend:</h3>
+    <ol>
+        <li><strong>Server</strong> menerima HTTP request</li>
+        <li><strong>Routes</strong> mencocokkan URL dengan handler</li>
+        <li><strong>Middleware</strong> memverifikasi autentikasi & autorisasi</li>
+        <li><strong>Controller</strong> memproses logika bisnis</li>
+        <li><strong>Database</strong> menyimpan/mengambil data</li>
+        <li><strong>Response</strong> dikirim kembali ke frontend dalam JSON</li>
+        <li><strong>Frontend</strong> update UI berdasarkan response</li>
+    </ol>
+
+    <h3>Key Takeaways:</h3>
+    <ul>
+        <li>Backend adalah <strong>jembatan</strong> antara frontend dan database</li>
+        <li>Setiap request melewati <strong>middleware chain</strong></li>
+        <li>Controller berisi <strong>logika bisnis</strong></li>
+        <li>Database menyimpan <strong>data persisten</strong></li>
+        <li>Response selalu dalam format <strong>JSON</strong></li>
+    </ul>
+
+    <div style="text-align: center; margin-top: 50px; padding: 30px; background: #f3f4f6; border-radius: 8px;">
+        <h2>🎉 Selamat Belajar!</h2>
+        <p>Semoga panduan ini membantu Anda memahami alur backend dengan lebih baik.</p>
+    </div>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                useMaxWidth: true,
+                showSequenceNumbers: true
+            }
+        });
+    </script>
+</body>
+</html>
